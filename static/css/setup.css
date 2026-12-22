@@ -1,0 +1,145 @@
+:root {
+    --primary: #00f0ff;
+    --primary-glow: rgba(0, 240, 255, 0.4);
+    --panel-bg: rgba(2, 16, 28, 0.75);
+    --panel-border: rgba(0, 240, 255, 0.35);
+    --font-family: 'Segoe UI', 'Consolas', monospace, sans-serif;
+    --danger-glow: rgba(255, 0, 85, 0.6);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background: radial-gradient(circle at 50% 45%, #031c33 0%, #010a14 70%, #000 100%);
+    font-family: var(--font-family);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.panel {
+    width: 100%;
+    max-width: 560px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 34px 30px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.08);
+}
+.boot-line {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--primary);
+    opacity: 0.75;
+    margin-bottom: 8px;
+}
+h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 6px;
+    text-shadow: 0 0 18px var(--primary-glow);
+}
+.sub {
+    font-size: 12px;
+    opacity: 0.7;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--primary);
+    opacity: 0.85;
+    margin-bottom: 8px;
+}
+input[type="password"], input[type="text"] {
+    width: 100%;
+    background: rgba(0, 20, 35, 0.9);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    color: #fff;
+    font-family: var(--font-family);
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding: 13px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 14px var(--primary-glow);
+}
+.row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+}
+button {
+    flex: 1;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(0, 240, 255, 0.08));
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    color: var(--primary);
+    cursor: pointer;
+    font-family: var(--font-family);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    padding: 13px 10px;
+    text-transform: uppercase;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+button:hover { background: rgba(0, 240, 255, 0.3); box-shadow: 0 0 20px var(--primary-glow); }
+button:disabled { opacity: 0.45; cursor: wait; }
+.toggle-show {
+    flex: 0 0 auto;
+    font-size: 10px;
+    letter-spacing: 2px;
+    opacity: 0.75;
+    background: none;
+    border: 1px solid var(--panel-border);
+    padding: 13px 14px;
+}
+.toggle-show:hover { background: rgba(0, 240, 255, 0.1); box-shadow: none; }
+.msg {
+    display: none;
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 11px 14px;
+    border-radius: 8px;
+}
+.msg.error { display: block; border: 1px solid var(--danger-glow); color: #ff6b9d; background: rgba(255, 0, 85, 0.08); }
+.msg.info { display: block; border: 1px solid var(--panel-border); color: var(--primary); background: rgba(0, 240, 255, 0.07); }        .privacy-note {
+            margin-top: 18px;
+            font-size: 11px;
+            line-height: 1.6;
+            opacity: 0.75;
+            border-left: 2px solid var(--panel-border);
+            padding-left: 10px;
+        }
+        .privacy-note b { color: var(--primary); font-weight: 700; }
+        .get-key {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 11px;
+    color: var(--primary);
+    opacity: 0.85;
+    text-decoration: none;
+    border-bottom: 1px dashed var(--panel-border);
+    padding-bottom: 2px;
+}
+.get-key:hover { opacity: 1; }
+.scanline {
+    position: fixed; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--primary-glow), transparent);
+    animation: scan 7s linear infinite; pointer-events: none;
+}
+@keyframes scan { 0% { top: -2px; } 100% { top: 100%; } }
+    

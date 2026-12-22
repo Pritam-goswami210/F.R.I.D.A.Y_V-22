@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Stylised silhouette of a man in a bowler hat holding a cane">
+  <rect width="600" height="800" fill="#0d1114"/>
+  <g stroke="#1c2a30" stroke-width="1">
+    <path d="M0 200H600M0 400H600M0 600H600"/>
+  </g>
+  <circle cx="300" cy="330" r="190" fill="none" stroke="#22343c" stroke-width="2"/>
+  <!-- figure -->
+  <g fill="#05080a" stroke="#8fa9b3" stroke-width="2.5" stroke-linejoin="round">
+    <!-- head -->
+    <path d="M258 250c0-26 20-44 44-44s44 18 44 44c0 24-18 42-44 42s-44-18-44-42z"/>
+    <!-- bowler hat -->
+    <path d="M196 242c0-8 46-14 104-14s104 6 104 14c0 9-46 16-104 16s-104-7-104-16z"/>
+    <path d="M236 232c2-40 20-60 64-60s62 20 64 60c-24-6-96-6-128 0z"/>
+    <!-- neck and collar -->
+    <path d="M286 292v22h28v-22"/>
+    <!-- torso: tight coat -->
+    <path d="M286 316c-34 6-58 34-64 74l-16 96 40 12 18-70v158h92V428l18 70 40-12-16-96c-6-40-30-68-64-74z"/>
+    <!-- trouser split -->
+    <path d="M300 470v148"/>
+  </g>
+  <!-- cane -->
+  <path d="M392 470c22-4 34-20 30-38" fill="none" stroke="#c8dade" stroke-width="7" stroke-linecap="round"/>
+  <path d="M400 470l16 210" fill="none" stroke="#c8dade" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#8fa9b3" font-family="Consolas, monospace" font-size="20">
+    <text x="60" y="740">CHARLIE CHAPLIN</text>
+    <text x="60" y="768" fill="#5e7a84" font-size="15">1889 - 1977</text>
+  </g>
+</svg>

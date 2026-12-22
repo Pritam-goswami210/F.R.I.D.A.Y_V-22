@@ -1,0 +1,1546 @@
+:root {
+    --primary: #00f0ff;
+    --primary-glow: rgba(0, 240, 255, 0.4);
+    --primary-dark: rgba(0, 240, 255, 0.12);
+    --bg-center: #031c33;
+    --bg-edge: #010a14;
+    --font-family: 'Segoe UI', 'Consolas', monospace, sans-serif;
+    --warning-glow: rgba(255, 170, 0, 0.5);
+    --danger-glow: rgba(255, 0, 85, 0.6);
+    --panel-bg: rgba(2, 16, 28, 0.65);
+    --panel-border: rgba(0, 240, 255, 0.35);
+}
+
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: radial-gradient(circle at 50% 45%, var(--bg-center) 0%, var(--bg-edge) 70%, #000000 100%);
+    background-size: 200% 200%;
+    animation: bgShift 12s ease-in-out infinite alternate;
+    overflow: hidden;
+    font-family: var(--font-family);
+    color: #fff;
+    user-select: none;
+    transition: background 0.8s ease;
+    width: 100vw;
+    height: 100vh;
+}
+
+@keyframes bgShift {
+    0% { background-position: 50% 45%; }
+    100% { background-position: 50% 35%; }
+}
+
+/* Ambient HUD Grid Layer */
+#hud-grid-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 2;
+    background-image: 
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.7;
+}
+
+/* Central Target Reticle Background Overlay */
+#core-target-hud {
+    position: fixed;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 520px;
+    height: 520px;
+    pointer-events: none;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.35;
+}
+
+.target-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(0, 240, 255, 0.4);
+}
+
+.target-ring.r1 { width: 480px; height: 480px; animation: spinClockwise 40s linear infinite; border-style: solid; border-color: rgba(0, 240, 255, 0.15); border-top-color: var(--primary); }
+.target-ring.r2 { width: 380px; height: 380px; animation: spinCounter 25s linear infinite; border-dasharray: 12 8; }
+.target-ring.r3 { width: 280px; height: 280px; animation: spinClockwise 15s linear infinite; border-color: rgba(0, 240, 255, 0.3); border-left-color: transparent; }
+
+@keyframes spinClockwise { 100% { transform: rotate(360deg); } }
+@keyframes spinCounter { 100% { transform: rotate(-360deg); } }
+
+/* -------------------------------------------------------------
+   NEW: REDESIGNED FUTURISTIC INITIALIZATION OVERLAY
+   ------------------------------------------------------------- */
+#credit-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #000000;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.2s ease;
+    overflow: hidden;
+}
+
+#init-hud-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+#init-hud-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+    width: 90vw;
+    max-width: 480px;
+    text-align: center;
+    background: rgba(2, 16, 28, 0.7);
+    padding: 30px 24px;
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.15), inset 0 0 20px rgba(0, 240, 255, 0.05);
+}
+
+#init-main-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: var(--primary);
+    text-shadow: 0 0 20px var(--primary-glow);
+    margin-bottom: 4px;
+}
+
+#init-diag-container {
+    width: 100%;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#init-diag-status {
+    font-family: 'Consolas', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.85);
+    text-transform: uppercase;
+}
+
+#init-progress-bar {
+    width: 100%;
+    max-width: 360px;
+    height: 5px;
+    background: rgba(0, 240, 255, 0.12);
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+    margin-top: 6px;
+}
+
+#init-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--primary);
+    box-shadow: 0 0 14px var(--primary);
+    transition: width 0.1s linear;
+}
+
+#init-percent-text {
+    font-family: 'Consolas', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 2px;
+}
+
+#init-author-credit {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 10px;
+    text-transform: uppercase;
+}
+
+#canvas-container { 
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%; 
+    z-index: 1; 
+}
+
+/* TOP HEADER COMMAND BAR */
+#header-bar {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    background: var(--panel-bg);
+    padding: 8px 28px;
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 25px var(--primary-glow), inset 0 0 15px rgba(0, 240, 255, 0.08);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#header-bar::before, #header-bar::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--primary);
+    box-shadow: 0 0 8px var(--primary);
+    transform: rotate(45deg);
+}
+
+/* TELEMETRY HUD PANEL (TOP LEFT) */
+#telemetry-panel {
+    position: fixed;
+    top: 75px;
+    left: 20px;
+    z-index: 10;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--primary);
+    background: var(--panel-bg);
+    padding: 14px 18px;
+    border: 1px solid var(--panel-border);
+    border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 20px rgba(0,0,0,0.6), inset 0 0 12px rgba(0, 240, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tele-header {
+    font-size: 9px;
+    font-weight: 800;
+    opacity: 0.7;
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+    color: #ffffff;
+    text-transform: uppercase;
+}
+
+/* MEMORY LAYERS HUD PANEL (below telemetry, top left) */
+#memory-panel {
+    position: fixed;
+    top: 245px;
+    left: 20px;
+    z-index: 10;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--primary);
+    background: var(--panel-bg);
+    padding: 14px 18px;
+    border: 1px solid var(--panel-border);
+    border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 20px rgba(0,0,0,0.6), inset 0 0 12px rgba(0, 240, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tele-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+/* CHRONO HUD PANEL (TOP RIGHT) */
+#chrono-panel {
+    position: fixed;
+    top: 75px;
+    right: 20px;
+    z-index: 10;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--primary);
+    background: var(--panel-bg);
+    padding: 12px 20px;
+    border: 1px solid var(--panel-border);
+    border-right: 3px solid var(--primary);
+    border-radius: 8px 0 0 8px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 20px rgba(0,0,0,0.6), inset 0 0 12px rgba(0, 240, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.chrono-label {
+    font-size: 9px;
+    opacity: 0.7;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.chrono-time {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+    text-shadow: 0 0 12px var(--primary-glow);
+    letter-spacing: 2.5px;
+    line-height: 1;
+}
+
+.chrono-date {
+    font-size: 10px;
+    font-weight: 600;
+    color: #ffffff;
+    opacity: 0.9;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+/* SPEEDOMETER GAUGES HUD PANEL */
+#gauge-panel {
+    position: fixed;
+    top: 175px;
+    right: 20px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--panel-bg);
+    padding: 16px 14px;
+    border: 1px solid var(--panel-border);
+    border-right: 3px solid var(--primary);
+    border-radius: 8px 0 0 8px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 25px rgba(0,0,0,0.6), inset 0 0 15px rgba(0, 240, 255, 0.05);
+}
+
+.gauge-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    width: 105px;
+}
+
+.gauge-svg {
+    width: 105px;
+    height: 90px;
+    overflow: visible;
+}
+
+.gauge-bg-arc {
+    fill: none;
+    stroke: rgba(0, 240, 255, 0.15);
+    stroke-width: 6;
+    stroke-linecap: round;
+}
+
+.gauge-fill-arc {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 175.93 87.96;
+    stroke-dashoffset: 175.93;
+    transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease;
+    filter: drop-shadow(0px 0px 6px var(--primary-glow));
+}
+
+.gauge-fill-arc.cpu-arc { stroke-width: 7; }
+.gauge-fill-arc.ram-arc { stroke-width: 6; stroke-dasharray: 175.93 87.96; }
+.gauge-fill-arc.gpu-arc { stroke-width: 8; }
+
+.gauge-ticks {
+    fill: none;
+    stroke: rgba(0, 240, 255, 0.4);
+    stroke-width: 1.5;
+}
+
+.gauge-val-text {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    fill: #ffffff;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+.gauge-title-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--primary);
+    text-transform: uppercase;
+    margin-top: -4px;
+    text-shadow: 0 0 8px var(--primary-glow);
+}
+
+/* BOTTOM MAIN HUD DOCK INTERFACE LAYER */
+#ui-layer {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 90vw;
+    max-width: 480px;
+}
+
+#status-text {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-shadow: 0 0 12px var(--primary-glow);
+    text-align: center;
+    background: rgba(0, 240, 255, 0.08);
+    padding: 4px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 240, 255, 0.2);
+}
+
+#chat-log {
+    width: 100%;
+    height: 125px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 25px rgba(0,0,0,0.6), inset 0 0 15px rgba(0, 240, 255, 0.05);
+    font-size: 11px;
+}
+
+#chat-log::-webkit-scrollbar { width: 4px; }
+#chat-log::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 2px; }
+
+.bubble {
+    padding: 8px 12px;
+    border-radius: 6px;
+    max-width: 88%;
+    word-wrap: break-word;
+    line-height: 1.4;
+    font-family: 'Segoe UI', monospace;
+}
+
+.bubble.user {
+    background: rgba(0, 240, 255, 0.25);
+    color: #ffffff;
+    align-self: flex-end;
+    font-weight: 600;
+    border: 1px solid var(--primary);
+    box-shadow: 0 0 10px var(--primary-glow);
+}
+
+.bubble.bot {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    align-self: flex-start;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* EXISTING SMALL EMPTY TRANSPARENT ROUNDED RECTANGLE CONTAINER */
+#eq-canvas {
+    width: 100%;
+    max-width: 400px;
+    height: 30px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 6px;
+    border: 1px solid var(--panel-border);
+    box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.1);
+    display: block;
+}
+
+#input-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
+    width: 100%;
+    background: var(--panel-bg);
+    border: 1px solid var(--primary);
+    border-radius: 12px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 30px var(--primary-glow), inset 0 0 15px rgba(0, 240, 255, 0.08);
+}
+
+.input-prompt-symbol {
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 14px;
+}
+
+#text-input {
+    background: transparent;
+    border: none;
+    color: var(--primary);
+    font-size: 13px;
+    font-family: var(--font-family);
+    width: 100%;
+    outline: none;
+    letter-spacing: 1px;
+}
+
+#text-input::placeholder { color: var(--primary); opacity: 0.5; }
+
+#send-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--primary);
+    background: rgba(0, 240, 255, 0.1);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.4s;
+    box-shadow: 0 0 10px var(--primary-glow);
+}
+#send-btn:hover { background: var(--primary); transform: scale(1.08); }
+#send-btn:hover svg { fill: #000; }
+#send-btn svg { width: 18px; height: 18px; fill: var(--primary); }
+#send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+#mic-btn {
+    width: 38px; 
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--primary);
+    background: rgba(0, 240, 255, 0.1);
+    cursor: pointer;
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    transition: all 0.4s;
+    box-shadow: 0 0 10px var(--primary-glow);
+}
+
+#mic-btn:hover { background: var(--primary); transform: scale(1.08); }
+#mic-btn:hover svg { fill: #000; }
+#mic-btn svg { width: 18px; height: 18px; fill: var(--primary); }
+#mic-btn.active { background: rgba(0, 240, 255, 0.35); box-shadow: 0 0 20px var(--primary); animation: micPulse 1.5s infinite; }
+
+/* APPROVAL BAR: prompt-gate and risky-tool approval UI */
+#approval-bar {
+    position: fixed;
+    bottom: 205px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 90vw;
+    background: rgba(35, 18, 2, 0.92);
+    border: 1px solid #ffaa00;
+    border-radius: 10px;
+    padding: 10px 16px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 25px var(--warning-glow);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+#approval-bar.visible { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+#approval-text {
+    color: #ffd28a;
+    font-size: 11px;
+    letter-spacing: 1px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.approval-btn {
+    border: 1px solid #ffaa00;
+    background: transparent;
+    color: #ffaa00;
+    font-family: var(--font-family);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-transform: uppercase;
+}
+
+.approval-btn.approve { border-color: #00ff88; color: #00ff88; }
+.approval-btn.approve:hover { background: #00ff88; color: #000; box-shadow: 0 0 14px rgba(0, 255, 136, 0.5); }
+.approval-btn.deny { border-color: #ff0055; color: #ff0055; }
+.approval-btn.deny:hover { background: #ff0055; color: #000; box-shadow: 0 0 14px var(--danger-glow); }
+
+/* RESET SESSION BUTTON */
+#reset-btn {
+    position: fixed;
+    top: 18px;
+    right: 20px;
+    z-index: 12;
+    border: 1px solid var(--panel-border);
+    background: var(--panel-bg);
+    color: var(--primary);
+    font-family: var(--font-family);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.25s;
+    backdrop-filter: blur(16px);
+    text-transform: uppercase;
+}
+
+#reset-btn:hover { background: rgba(0, 240, 255, 0.15); box-shadow: 0 0 14px var(--primary-glow); }
+
+#office-btn {
+    position: fixed;
+    top: 18px;
+    right: 150px;
+    z-index: 12;
+    border: 1px solid var(--panel-border);
+    background: var(--panel-bg);
+    color: var(--primary);
+    font-family: var(--font-family);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.25s;
+    backdrop-filter: blur(16px);
+    text-transform: uppercase;
+}
+
+#office-btn:hover { background: rgba(0, 240, 255, 0.15); box-shadow: 0 0 14px var(--primary-glow); }
+
+#brain-btn {
+    position: fixed;
+    top: 18px;
+    right: 268px;
+    z-index: 12;
+    border: 1px solid var(--panel-border);
+    background: var(--panel-bg);
+    color: var(--primary);
+    font-family: var(--font-family);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.25s;
+    backdrop-filter: blur(16px);
+    text-transform: uppercase;
+}
+
+#brain-btn:hover { background: rgba(0, 240, 255, 0.15); box-shadow: 0 0 14px var(--primary-glow); }
+
+/* WORKSPACE BUTTON: same fixed top-right row as RESET / OFFICE / BRAIN */
+#workspace-btn {
+    position: fixed;
+    top: 18px;
+    right: 386px;
+    z-index: 12;
+    border: 1px solid var(--panel-border);
+    background: var(--panel-bg);
+    color: var(--primary);
+    font-family: var(--font-family);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.25s;
+    backdrop-filter: blur(16px);
+    text-transform: uppercase;
+}
+
+#workspace-btn:hover { background: rgba(0, 240, 255, 0.15); box-shadow: 0 0 14px var(--primary-glow); }
+
+#api-hub-btn {
+    position: fixed;
+    top: 18px;
+    right: 505px;
+    z-index: 12;
+    border: 1px solid var(--panel-border);
+    background: var(--panel-bg);
+    color: var(--primary);
+    font-family: var(--font-family);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.25s;
+    backdrop-filter: blur(16px);
+    text-transform: uppercase;
+}
+
+#api-hub-btn:hover { background: rgba(0, 240, 255, 0.15); box-shadow: 0 0 14px var(--primary-glow); }
+
+@keyframes micPulse {
+    0% { box-shadow: 0 0 10px var(--primary); }
+    50% { box-shadow: 0 0 25px var(--primary); }
+    100% { box-shadow: 0 0 10px var(--primary); }
+}
+
+/* GESTURE CAMERA HUD FEED */
+#gesture-cam {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    width: 160px;
+    height: 120px;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    z-index: 20;
+    opacity: 0.75;
+    box-shadow: 0 0 20px var(--primary-glow);
+    transform: scaleX(-1);
+    object-fit: cover;
+    background: rgba(0,0,0,0.6);
+    display: none;
+}
+
+body.camera-active #gesture-cam { display: block; }
+
+#camera-btn, #analyze-camera-btn { right: 244px; }
+#analyze-camera-btn { right: 378px; }
+#analyze-camera-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* WORKSPACE CONNECTION BADGE (index.html): live probe in app.js flips
+   badge-on/badge-off. Styles mirror the workspace lab's badge design. */
+#workspace-badge {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-family); font-size: 10px; letter-spacing: 2px;
+    padding: 5px 12px; border-radius: 2px;
+    background: var(--panel-bg); border: 1px solid var(--panel-border);
+    color: var(--primary); z-index: 50;
+}
+#workspace-badge .badge-on {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--primary); box-shadow: 0 0 10px var(--primary-glow);
+}
+#workspace-badge .badge-off {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(120, 180, 200, 0.35);
+}
+
+.hud-corner {
+    position: fixed; 
+    width: 30px; 
+    height: 30px;
+    z-index: 5; 
+    pointer-events: none;
+    border: 2px solid var(--primary);
+    opacity: 0.7; 
+    filter: drop-shadow(0px 0px 6px var(--primary-glow));
+}
+.top-left { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+.top-right { top: 12px; right: 12px; border-left: none; border-bottom: none; }
+.bottom-left { bottom: 12px; left: 12px; border-right: none; border-top: none; }
+.bottom-right { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+
+@media (max-width: 650px) {
+    #telemetry-panel { top: 70px; left: 10px; font-size: 8.5px; padding: 10px 12px; }
+    #chrono-panel { top: 70px; right: 10px; padding: 10px 12px; }
+    .chrono-time { font-size: 15px; }
+    .chrono-date { font-size: 8.5px; }
+    #gauge-panel { top: 160px; right: 10px; padding: 10px 8px; gap: 8px; }
+    #memory-panel { top: 200px; left: 10px; font-size: 8.5px; padding: 10px 12px; }
+    .local-model-panel { top: 300px; left: 10px; width: calc(100vw - 20px); max-width: 340px; }
+    .gauge-container { width: 85px; }
+    .gauge-svg { width: 85px; height: 75px; }
+    .gauge-val-text { font-size: 12px; }
+    .gauge-title-label { font-size: 8.5px; }
+    #gesture-cam { width: 110px; height: 80px; bottom: 15px; right: 10px; }
+    #camera-btn { right: 150px; }
+    #brain-btn { top: 62px; right: 10px; }
+    #workspace-btn { top: 62px; right: 106px; }
+    #api-hub-btn { top: 62px; right: 225px; }
+    #analyze-camera-btn { right: 10px; bottom: 52px; }
+    #header-bar { font-size: 10px; padding: 6px 16px; }
+}
+
+/* -------------------------------------------------------------
+   WEATHER VISUALIZATION (three coordinated canvas panels)
+   The frames, glow, map, bars and text are drawn by weather_visual.js,
+   adapted from Roamies (AGPL-3.0). CSS only positions the HUD panel.
+   ------------------------------------------------------------- */
+.weather-panel {
+    position: fixed;
+    /* Sit above the chat log and input stack, not over them. */
+    bottom: 250px;
+    left: 50%;
+    z-index: 25;
+    width: 92vw;
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%) translateY(16px);
+    transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+}
+.weather-panel.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+.weather-panel.hidden {
+    display: none !important;
+}
+.weather-title {
+    align-self: center;
+    font-family: var(--font-family);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--primary);
+    text-transform: uppercase;
+    text-align: center;
+    text-shadow: 0 0 12px var(--primary-glow);
+    background: rgba(3, 22, 26, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 4px;
+    padding: 3px 12px;
+}
+.weather-error {
+    display: none;
+    font-family: var(--font-family);
+    font-size: 12px;
+    line-height: 1.5;
+    color: #ffd7a8;
+    text-align: center;
+    background: rgba(30, 12, 3, 0.92);
+    border: 1px solid rgba(255, 170, 0, 0.55);
+    border-radius: 4px;
+    padding: 10px 14px;
+    white-space: pre-line;
+}
+.weather-error.visible {
+    display: block;
+}
+.weather-panel.error-mode .weather-grids {
+    display: none;
+}
+.weather-grids {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+}
+.weather-card {
+    display: flex;
+    min-width: 0;
+}
+.weather-canvas {
+    display: block;
+    width: 100%;
+    height: 170px;
+}
+/* Text mirror for screen readers; the canvases are decorative-free drawings. */
+.weather-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+@media (max-width: 640px) {
+    .weather-grids { grid-template-columns: 1fr; }
+    .weather-canvas { height: 150px; }
+    .weather-panel { bottom: 240px; max-height: 52vh; overflow-y: auto; }
+}
+@media (max-height: 700px) {
+    .weather-panel { bottom: 210px; }
+    .weather-canvas { height: 150px; }
+}
+
+/* --------------------------------------------------------------
+   LOCAL MODELS (OLLAMA) PANEL — HUD styling consistent with the
+   rest of the command center (no glassmorphism, no gradients).
+-------------------------------------------------------------- */
+.local-model-panel {
+    position: fixed;
+    top: 370px; /* sits below the SYSTEM DIAGNOSTICS + MEMORY LAYERS stack */
+    left: 20px;
+    width: 340px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    color: #fff;
+    font-family: var(--font-family);
+    font-size: 12px;
+    padding: 12px 14px;
+    z-index: 40;
+    pointer-events: auto;
+}
+.local-model-panel * { user-select: auto; }
+.lm-header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #00f0ff;
+}
+.lm-sub {
+    font-weight: normal;
+    font-size: 11px;
+    color: rgba(0, 240, 255, 0.6);
+    text-transform: none;
+    letter-spacing: normal;
+}
+.lm-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.lm-label {
+    width: 78px;
+    color: rgba(255, 255, 255, 0.7);
+}
+.lm-value {
+    color: #fff;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* Model selection: label on its own line, dropdown + refresh beneath it */
+.lm-model-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.lm-model-row .lm-label {
+    width: auto;
+}
+.lm-model-controls {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+#local-model-select {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    background: #051c2e;
+    border: 1px solid var(--panel-border);
+    color: #fff;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    cursor: pointer;
+}
+#local-model-select:focus { outline-color: #00f0ff; }
+#local-model-refresh {
+    flex: 0 0 auto;
+    height: 30px;
+    padding: 0 12px;
+    font-size: 11px;
+    font-family: var(--font-family);
+    background: #051c2e;
+    border: 1px solid var(--panel-border);
+    color: #00f0ff;
+    cursor: pointer;
+}
+#local-model-refresh:hover { background: rgba(0, 240, 255, 0.15); }
+#local-model-connect,
+#local-model-disconnect {
+    padding: 6px 14px;
+    font-size: 11px;
+    font-family: var(--font-family);
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+}
+#local-model-connect {
+    background: #051c2e;
+    border: 1px solid var(--panel-border);
+    color: #00f0ff;
+    flex: 1;
+}
+#local-model-connect:hover { background: rgba(0, 240, 255, 0.15); }
+#local-model-connect:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: rgba(0, 240, 255, 0.25);
+    color: rgba(0, 240, 255, 0.35);
+}
+#local-model-disconnect {
+    background: rgba(255, 0, 85, 0.15);
+    border: 1px solid rgba(255, 0, 85, 0.5);
+    color: #ff0055;
+    display: none;
+    flex: 1;
+    margin-left: 0;
+}
+#local-model-disconnect:hover { background: rgba(255, 0, 85, 0.35); }
+
+.lm-status {
+    margin-top: 10px;
+    padding: 6px 8px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: none;
+}
+.lm-status.lm-on {
+    display: block;
+    background: rgba(0, 255, 85, 0.15);
+    border: 1px solid rgba(0, 255, 85, 0.6);
+    color: #5fff8a;
+}
+.lm-status.lm-off {
+    display: block;
+    background: rgba(255, 0, 85, 0.1);
+    border: 1px solid rgba(255, 0, 85, 0.35);
+    color: #ff6b7a;
+}
+.lm-error {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #ff6b7a;
+    display: none;
+}
+.lm-error.show { display: block; }
+
+/* -------------------------------------------------------------
+   VISUAL BRIEFING PANEL + INDEPENDENT FRIDAY CURSOR
+   The panel sits in the clear band between the HUD rail panels.
+   The cursor is a drawn element inside the stage; it never moves
+   the OS pointer and the panel passes clicks only to its controls.
+   ------------------------------------------------------------- */
+#briefing-panel.briefing-panel {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(740px, 92vw);
+    /* Above the side HUD stacks (.local-model-panel is 40), below the boot
+       overlay and the top-centre workspace badge (50). */
+    z-index: 45;
+    /* Not clipped: like ITACHI's overlay, the cursor chip may sit just past
+       the panel edge instead of covering the card it points at. */
+    overflow: visible;
+    /* Near-opaque instead of backdrop-filter: blurring the animating 3D
+       canvas behind the panel costs a full-frame readback every frame. */
+    background: rgba(2, 16, 28, 0.955);
+    border: 1px solid rgba(0, 240, 255, 0.32);
+    /* Angular corners, ITACHI-style, without clip-path so the cursor chip
+       may still sit just past the panel edge. */
+    border-radius: 2px;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(0, 240, 255, 0.05);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 240, 255, 0.5) transparent;
+}
+#briefing-panel.briefing-panel::before,
+#briefing-panel.briefing-panel::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+    z-index: 6;
+}
+#briefing-panel.briefing-panel::before {
+    top: -1px;
+    left: -1px;
+    border-top: 2px solid #00f0ff;
+    border-left: 2px solid #00f0ff;
+}
+#briefing-panel.briefing-panel::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 2px solid #00f0ff;
+    border-right: 2px solid #00f0ff;
+}
+#briefing-panel.briefing-panel.hidden { display: none; }
+#briefing-panel::-webkit-scrollbar { width: 4px; }
+#briefing-panel::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.45); border-radius: 2px; }
+
+/* -------------------------------------------------------------
+   Entrance / exit, taken from ITACHI's own code rather than invented:
+   assets/cues.json sets panel.lock = 0.28 s and panel.glass = 0.56 s;
+   Panel.Draw runs the rail out (Mo.Seat), then a glass sheet (Mo.Out),
+   then GuidePanel.Paint brings the contents in on Show(delay, len).
+   The three curves below are those exact functions sampled into
+   linear(): rail = Mo.Seat (quadratic ease-out), glass = Mo.Out
+   (quartic-out), content = Mo.Ease (smootherstep).
+   ------------------------------------------------------------- */
+#briefing-panel.briefing-panel {
+    --ease-rail: linear(0, 0.01, 0.04, 0.09, 0.16, 0.25, 0.36, 0.49, 0.64, 0.81, 1);
+    --ease-glass: linear(0, 0.1855, 0.3439, 0.478, 0.5904, 0.6836, 0.7599, 0.8215, 0.8704, 0.9085, 0.9375, 0.959, 0.9744, 0.985, 0.9919, 0.9961, 0.9984, 0.9995, 0.9999, 1, 1);
+    --ease-arrive: linear(0, 0.0012, 0.0086, 0.0266, 0.0579, 0.1035, 0.1631, 0.2352, 0.3174, 0.4069, 0.5, 0.5931, 0.6826, 0.7648, 0.8369, 0.8965, 0.9421, 0.9734, 0.9914, 0.9988, 1);
+}
+/* The rail: the box opens from a 2 px line to full height over the lock cue. */
+#briefing-panel.briefing-panel:not(.briefing-exit) {
+    animation: briefingRail 280ms var(--ease-rail) both;
+}
+@keyframes briefingRail {
+    from { clip-path: inset(50% 0 50% 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+/* The glass sheet runs down out of the rail, then clears. */
+.briefing-glass {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 240, 255, 0.30), rgba(0, 240, 255, 0.07) 62%, rgba(0, 240, 255, 0));
+    animation: briefingGlass 560ms var(--ease-glass) both,
+        briefingGlassOut 220ms 560ms ease-in both;
+}
+@keyframes briefingGlass {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+@keyframes briefingGlassOut {
+    to { opacity: 0; }
+}
+/* Content cues: photographs first (.05 + i*.10 in GuidePanel.Paint),
+   then the heading (.15/.25), then the tabs (.30). Delays live in their
+   own rules so they win over the shorthand above them. */
+#briefing-panel.briefing-panel:not(.briefing-exit) .briefing-head,
+#briefing-panel.briefing-panel:not(.briefing-exit) .briefing-tabs {
+    animation: briefingRise 700ms var(--ease-arrive) both;
+}
+#briefing-panel.briefing-panel:not(.briefing-exit) .briefing-head { animation-delay: 150ms; }
+#briefing-panel.briefing-panel:not(.briefing-exit) .briefing-tabs { animation-delay: 300ms; }
+#briefing-panel.briefing-panel:not(.briefing-exit) .briefing-figure {
+    animation: briefingRise 700ms var(--ease-arrive) both;
+    animation-delay: calc(50ms + var(--fig, 0) * 100ms);
+}
+/* Caption .35 + i*.10 and credit .40 + i*.10 settle after their photograph. */
+#briefing-panel.briefing-panel:not(.briefing-exit) .briefing-caption {
+    animation: briefingSettle 550ms var(--ease-arrive) both;
+    animation-delay: calc(400ms + var(--fig, 0) * 100ms);
+}
+#briefing-panel.briefing-panel:not(.briefing-exit) .briefing-credit {
+    animation: briefingSettle 550ms var(--ease-arrive) both;
+    animation-delay: calc(450ms + var(--fig, 0) * 100ms);
+}
+/* Cards arrive .42 + i*.06 after a tab is picked (GuidePanel.Paint). */
+#briefing-panel.briefing-panel:not(.briefing-exit) .briefing-card {
+    animation: briefingRise 550ms var(--ease-arrive) both;
+    animation-delay: calc(420ms + var(--i, 0) * 60ms);
+}
+@keyframes briefingRise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes briefingSettle {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* Exit: the sheet sweeps back up and the box folds back into a rail,
+   the reverse of the entrance (Panel.Leave, 0.32 s). */
+#briefing-panel.briefing-panel.briefing-exit {
+    pointer-events: none;
+    animation: briefingOut 320ms var(--ease-arrive) both;
+}
+#briefing-panel.briefing-exit .briefing-glass {
+    animation: briefingGlassBack 300ms var(--ease-rail) both;
+}
+@keyframes briefingOut {
+    from { opacity: 1; clip-path: inset(0 0 0 0); }
+    to { opacity: 0; clip-path: inset(50% 0 50% 0); }
+}
+@keyframes briefingGlassBack {
+    from { clip-path: inset(0 0 0 0); opacity: 1; }
+    to { clip-path: inset(0 0 100% 0); opacity: 0.3; }
+}
+
+/* The briefing owns the screen: the central reticle rings and the 3D core
+   (the "floating eye") are hidden while it is open, restored on close. */
+body.briefing-open #core-target-hud { display: none; }
+body.briefing-open #canvas-container { visibility: hidden; }
+
+.briefing-stage {
+    position: relative;
+    padding: 14px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: var(--font-family);
+}
+
+.briefing-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.briefing-headings { min-width: 0; }
+.briefing-title {
+    color: #00f0ff;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    line-height: 1.25;
+}
+.briefing-line {
+    margin-top: 3px;
+    color: #a7dbe4;
+    font-size: 12.5px;
+    letter-spacing: 0.4px;
+    line-height: 1.4;
+}
+.briefing-close {
+    flex: none;
+    background: rgba(0, 240, 255, 0.06);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 2px;
+    color: #a7dbe4;
+    font-family: var(--font-family);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+.briefing-close:hover { background: rgba(0, 240, 255, 0.16); color: #00f0ff; }
+.briefing-close:focus-visible,
+.briefing-tab:focus-visible { outline: 2px solid #00f0ff; outline-offset: 2px; }
+
+/* Horizontal gallery: equal-width frames, cropped consistently (ITACHI's
+   picture row stands at the very top of the panel). */
+.briefing-images { display: flex; gap: 8px; }
+.briefing-images .briefing-figure:nth-child(1) { --fig: 0; }
+.briefing-images .briefing-figure:nth-child(2) { --fig: 1; }
+.briefing-images .briefing-figure:nth-child(3) { --fig: 2; }
+.briefing-images .briefing-figure:nth-child(4) { --fig: 3; }
+.briefing-figure {
+    position: relative;
+    margin: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.briefing-figure img {
+    display: block;
+    /* Fixed height reserves the box before the image decodes; cover crops
+       every photograph into the same frame without distortion. */
+    width: 100%;
+    height: 132px;
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    border-radius: 2px;
+    background: #04141f;
+    object-fit: cover;
+    object-position: center;
+    /* The lit state eases over the _lit spring in GuidePanel (omega 12,
+       damping .9, ~0.35 s to settle), not a snap. */
+    transition: border-color 350ms var(--ease-arrive), box-shadow 350ms var(--ease-arrive);
+}
+.briefing-figure.lit img {
+    border-color: rgba(0, 240, 255, 0.85);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+}
+/* Angular corner brackets mark the lit photograph (ITACHI's brackets),
+   around the whole figure so the caption stays inside them. */
+.briefing-figure::before,
+.briefing-figure::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    opacity: 0;
+    /* The brackets fly in from outside the frame, as they do in
+       GuidePanel.Paint (Show(.25 + i*.10, .4) from 26 px out). */
+    transition: opacity 300ms var(--ease-arrive), transform 300ms var(--ease-arrive);
+}
+.briefing-figure::before {
+    top: -4px;
+    left: -4px;
+    border-top: 2px solid #00f0ff;
+    border-left: 2px solid #00f0ff;
+    transform: translate(-8px, -8px);
+}
+.briefing-figure::after {
+    right: -4px;
+    bottom: -4px;
+    border-right: 2px solid #00f0ff;
+    border-bottom: 2px solid #00f0ff;
+    transform: translate(8px, 8px);
+}
+.briefing-figure.lit::before,
+.briefing-figure.lit::after { opacity: 1; transform: translate(0, 0); }
+.briefing-caption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px 10px;
+    font-size: 10px;
+    line-height: 1.35;
+    color: #a7dbe4;
+}
+.briefing-caption-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1 1 100%;
+}
+.briefing-credit { color: #6d97a3; font-size: 9px; }
+
+.briefing-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.briefing-tab {
+    background: rgba(0, 240, 255, 0.05);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    border-radius: 2px;
+    color: #a7dbe4;
+    font-family: var(--font-family);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.briefing-tab:hover { background: rgba(0, 240, 255, 0.12); }
+.briefing-tab.active {
+    background: rgba(0, 240, 255, 0.16);
+    border-color: rgba(0, 240, 255, 0.8);
+    color: #00f0ff;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.22);
+}
+
+.briefing-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.briefing-card {
+    background: rgba(0, 240, 255, 0.035);
+    border: 1px solid rgba(0, 240, 255, 0.16);
+    border-left: 2px solid rgba(0, 240, 255, 0.3);
+    border-radius: 2px;
+    /* Right padding is the cursor gutter: dart, ring and FRIDAY chip stay
+       inside the lit card so no neighbour's words are ever covered. */
+    padding: 9px 68px 10px 12px;
+    transition: background-color 350ms var(--ease-arrive), border-color 350ms var(--ease-arrive), box-shadow 350ms var(--ease-arrive);
+}
+.briefing-card.wide { grid-column: 1 / -1; }
+.briefing-card.lit {
+    background: rgba(0, 240, 255, 0.1);
+    border-color: rgba(0, 240, 255, 0.72);
+    border-left-color: #00f0ff;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.22);
+}
+.briefing-card-label {
+    color: #00f0ff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+}
+.briefing-card-text {
+    color: #d9f4f8;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+/* Independent cursor: dart tip sits at the element origin. */
+.friday-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    z-index: 5;
+    pointer-events: none;
+    will-change: transform;
+}
+.fc-glow {
+    position: absolute;
+    left: -30px;
+    top: -30px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 240, 255, 0.32) 0%, rgba(0, 240, 255, 0) 68%);
+    animation: fcGlowBeat 1.2s ease-in-out infinite;
+}
+.fc-ring {
+    position: absolute;
+    left: -17px;
+    top: -17px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(0, 240, 255, 0.82);
+    animation: fcRingSpin 4s linear infinite;
+}
+.fc-dart {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 26px;
+    height: 26px;
+    fill: #00f0ff;
+    filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.55));
+}
+.fc-label {
+    /* Centred under the tip, inside the lit card's right-hand gutter. */
+    position: absolute;
+    left: 0;
+    top: 23px;
+    transform: translateX(-50%);
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: rgba(2, 16, 28, 0.96);
+    border: 1px solid rgba(0, 240, 255, 0.42);
+    color: #00f0ff;
+    font-family: var(--font-family);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+@keyframes fcGlowBeat {
+    0%, 100% { opacity: 0.62; transform: scale(0.94); }
+    50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes fcRingSpin { to { transform: rotate(360deg); } }
+
+#briefing-btn {
+    /* Bottom-left corner is clear of the HUD rails; the top row is already full. */
+    position: fixed;
+    bottom: 22px;
+    left: 20px;
+    z-index: 12;
+    border: 1px solid var(--panel-border);
+    background: var(--panel-bg);
+    color: var(--primary);
+    font-family: var(--font-family);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+    backdrop-filter: blur(16px);
+    text-transform: uppercase;
+}
+#briefing-btn:hover { background: rgba(0, 240, 255, 0.15); box-shadow: 0 0 14px var(--primary-glow); }
+#briefing-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* On narrow windows the panel floats over the side HUD stacks: go near-opaque
+   so the HUD text underneath cannot bleed through the briefing copy. */
+@media (max-width: 900px) {
+    #briefing-panel.briefing-panel { background: rgba(2, 16, 28, 0.975); }
+}
+@media (max-width: 720px) {
+    .briefing-cards { grid-template-columns: 1fr; }
+    .briefing-figure img { height: 120px; }
+}
+@media (max-width: 650px) {
+    #briefing-panel.briefing-panel { top: 100px; }
+    #briefing-btn { bottom: 15px; left: 10px; }
+}
+/* Very short windows are the only case that scrolls (and may clip the chip). */
+@media (max-height: 640px) {
+    #briefing-panel.briefing-panel { top: 58px; max-height: calc(100vh - 84px); overflow-y: auto; overflow-x: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fc-glow, .fc-ring { animation: none; }
+    .briefing-card, .briefing-tab, .briefing-close, #briefing-btn { transition: none; }
+    /* No rail, no glass sheet, no staggered arrival: the panel is simply
+       there, and the cursor keeps its position without easing. */
+    .briefing-glass { display: none; }
+    #briefing-panel.briefing-panel,
+    #briefing-panel.briefing-panel.briefing-exit,
+    #briefing-panel .briefing-stage > *,
+    #briefing-panel .briefing-figure,
+    #briefing-panel .briefing-caption,
+    #briefing-panel .briefing-credit,
+    #briefing-panel .briefing-card { animation: none; }
+    .briefing-figure img,
+    .briefing-figure::before,
+    .briefing-figure::after { transition: none; }
+}

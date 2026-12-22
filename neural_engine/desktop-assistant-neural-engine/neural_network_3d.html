@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cybernetic Neural Network 3D Visualizer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #030308;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Ubuntu", monospace;
+      color: #e0e6ed;
+    }
+
+    #webgl-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* HUD Overlay */
+    .hud-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #00f0ff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-subtitle {
+      font-size: 10px;
+      font-family: monospace;
+      color: #64748b;
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+
+    .telemetry-cluster {
+      display: flex;
+      gap: 10px;
+      font-family: monospace;
+      font-size: 11px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .metric-card {
+      background: rgba(10, 15, 30, 0.7);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 8px;
+      padding: 6px 12px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .metric-label {
+      color: #64748b;
+      text-transform: uppercase;
+      font-size: 8px;
+      letter-spacing: 1px;
+    }
+
+    .metric-val {
+      color: #00f0ff;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .metric-val.pulse {
+      color: #ff007f;
+      text-shadow: 0 0 8px rgba(255, 0, 127, 0.6);
+    }
+
+    /* Bottom Container (Docked to bottom, leaving center 3D space clear) */
+    .hud-bottom-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      pointer-events: none;
+    }
+
+    /* On-Canvas Control Deck (Docked bottom-left) */
+    .control-deck {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 500px;
+      transition: all 0.2s ease;
+    }
+
+    .control-deck.hidden {
+      display: none !important;
+    }
+
+    .deck-panel {
+      background: rgba(6, 10, 22, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 10px;
+      padding: 10px 14px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .deck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-family: monospace;
+    }
+
+    .deck-title {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #00f0ff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bloom-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bloom-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #00f0ff;
+      cursor: pointer;
+    }
+
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
+      font-family: monospace;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: #00f0ff;
+      color: #fff;
+    }
+
+    .preset-chip.active {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: #00f0ff;
+      color: #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+
+    /* Palette Swatches Grid */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .palette-btn {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .palette-btn:hover {
+      border-color: rgba(0, 240, 255, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .palette-btn.active {
+      border-color: #00f0ff;
+      background: rgba(0, 240, 255, 0.12);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+
+    .palette-name {
+      font-family: monospace;
+      font-size: 10px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 80px;
+    }
+
+    .color-dots {
+      display: flex;
+      gap: 3px;
+    }
+
+    .color-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .status-terminal {
+      font-family: monospace;
+      font-size: 11px;
+      background: rgba(8, 12, 24, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      backdrop-filter: blur(12px);
+      max-width: 380px;
+      color: #94a3b8;
+      line-height: 1.4;
+      pointer-events: auto;
+    }
+
+    .status-terminal span.active {
+      color: #00f0ff;
+    }
+
+    .status-terminal span.highlight {
+      color: #ff007f;
+    }
+
+    /* Action Trigger Controls */
+    .action-triggers {
+      pointer-events: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      color: #00f0ff;
+      font-family: monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+    }
+
+    .hud-btn:hover {
+      background: rgba(0, 240, 255, 0.25);
+      border-color: #00f0ff;
+      color: #fff;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .hud-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Glassmorphism lil-gui styling override */
+    .lil-gui {
+      --background-color: rgba(6, 10, 22, 0.8) !important;
+      --text-color: #cbd5e1 !important;
+      --title-background-color: rgba(15, 23, 42, 0.85) !important;
+      --widget-color: rgba(30, 41, 59, 0.7) !important;
+      --hover-color: rgba(51, 65, 85, 0.8) !important;
+      --focus-color: #00f0ff !important;
+      --number-color: #00f0ff !important;
+      --string-color: #ff007f !important;
+      font-family: monospace !important;
+      border-radius: 10px !important;
+      border: 1px solid rgba(0, 240, 255, 0.2) !important;
+      backdrop-filter: blur(16px) !important;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7) !important;
+      top: 72px !important;
+      right: 20px !important;
+      z-index: 100 !important;
+      overflow: hidden !important;
+      display: none !important;
+      transition: opacity 0.2s ease, transform 0.2s ease !important;
+    }
+
+    .lil-gui.visible {
+      display: block !important;
+    }
+
+    /* Right-Edge Tab for 3D Config (lil-gui) - never covers screen by default */
+    .gui-tab-btn {
+      position: absolute;
+      top: 80px;
+      right: 0;
+      z-index: 100;
+      pointer-events: auto;
+      background: rgba(6, 10, 22, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-right: none;
+      border-radius: 8px 0 0 8px;
+      padding: 6px 10px;
+      color: #00f0ff;
+      font-family: monospace;
+      font-size: 11px;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .gui-tab-btn:hover {
+      background: rgba(15, 23, 42, 0.95);
+      border-color: #00f0ff;
+      padding-right: 12px;
+    }
+  </style>
+
+  <!-- Polyfill for browser ES module importmap support -->
+  <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+        "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.19/+esm"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- HUD Interface -->
+  <div class="hud-layer">
+    <!-- Top Bar -->
+    <div class="hud-header">
+      <div>
+        <div class="brand-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M3 9a9 9 0 0 1 9-9 9 9 0 0 1 9 9v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9z"></path>
+          </svg>
+          NEURAL MATRIX // ARCHITECTURE-10
+        </div>
+        <div class="brand-subtitle">GPU-ACCELERATED SYNAPTIC TENSOR GRAPH · 10 LAYERS</div>
+      </div>
+
+      <div class="telemetry-cluster">
+        <div class="metric-card">
+          <div class="metric-label">Nodes</div>
+          <div class="metric-val" id="metric-nodes">274</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Synapses</div>
+          <div class="metric-val" id="metric-synapses">1,846</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Active Signals</div>
+          <div class="metric-val pulse" id="metric-signals">80</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">FPS</div>
+          <div class="metric-val" id="metric-fps">60</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right-Edge Slide-Out Tab for 3D Config (Lil-GUI) - never covers screen by default -->
+    <button class="gui-tab-btn" id="gui-edge-tab">⚙ 3D Controls ◀</button>
+
+    <!-- Bottom HUD Section (Docked to bottom, leaving the central 3D space clear) -->
+    <div class="hud-bottom-wrap">
+      <!-- On-Canvas Control Deck: Bloom & Color Palette Pickers -->
+      <div class="control-deck" id="control-deck">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 6px;">
+          <button id="btn-fold-deck" style="background: none; border: none; color: #00f0ff; cursor: pointer; font-family: monospace; font-size: 11px; display: flex; align-items: center; gap: 5px; font-weight: bold; letter-spacing: 0.5px;" title="Click arrow to fold/unfold panel">
+            <span id="deck-arrow" style="display: inline-block; transition: transform 0.2s;">▼</span>
+            <span>FX & PALETTE DECK</span>
+            <span style="color: #64748b; font-size: 9px; font-weight: normal;">(COLLAPSIBLE)</span>
+          </button>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button id="btn-fold-icon" style="background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.1); color: #00f0ff; cursor: pointer; font-size: 9px; padding: 2px 6px; border-radius: 4px; font-family: monospace;" title="Fold deck">Fold ▼</button>
+            <button id="btn-close-deck" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 0 4px; line-height: 1;" title="Minimize Panel">✕</button>
+          </div>
+        </div>
+
+        <div id="deck-body" style="display: flex; flex-direction: column; gap: 8px;">
+          <!-- Bloom Intensity Deck with Accordion Arrow -->
+          <div class="deck-panel">
+            <div class="deck-header" id="bloom-accordion-header" style="cursor: pointer; user-select: none;">
+              <div class="deck-title">
+                <span id="bloom-arrow" style="display: inline-block; transition: transform 0.2s; font-size: 10px;">▼</span>
+                <span>✨ Bloom Aura</span>
+                <span id="bloom-status-tag" style="color: #00f0ff; font-size: 9px; padding: 1px 5px; border-radius: 3px; border: 1px solid rgba(0,240,255,0.4);">ACTIVE</span>
+              </div>
+              <div style="color: #00f0ff; font-weight: 700;">
+                <span id="bloom-val-display">0.45</span> <span style="color: #64748b; font-weight: normal; font-size: 9px;">intensity</span>
+              </div>
+            </div>
+
+            <div class="bloom-slider-row" id="bloom-slider-row">
+              <span style="font-size: 9px; font-family: monospace; color: #64748b;">0.0</span>
+              <input type="range" id="bloom-slider" min="0.0" max="1.5" step="0.05" value="0.45" />
+              <span style="font-size: 9px; font-family: monospace; color: #64748b;">1.5</span>
+
+              <div class="preset-chips">
+                <button class="preset-chip" data-bloom="0.0">Off</button>
+                <button class="preset-chip" data-bloom="0.2">Subtle</button>
+                <button class="preset-chip active" data-bloom="0.45">Balanced</button>
+                <button class="preset-chip" data-bloom="0.8">Vibrant</button>
+                <button class="preset-chip" data-bloom="1.2">Neon High</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Palette Presets Deck with Accordion Arrow -->
+          <div class="deck-panel">
+            <div class="deck-header" id="palette-accordion-header" style="cursor: pointer; user-select: none;">
+              <div class="deck-title" style="color: #ff007f;">
+                <span id="palette-arrow" style="display: inline-block; transition: transform 0.2s; font-size: 10px;">▼</span>
+                <span>🎨 Spectrum (8)</span>
+              </div>
+              <div style="color: #cbd5e1; font-size: 10px;">
+                Active: <span id="active-palette-name" style="color: #00f0ff; font-weight: bold;">Cyberpunk Neon</span>
+              </div>
+            </div>
+
+            <div class="palette-grid" id="palette-swatches"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom HUD Bar -->
+      <div class="hud-bottom">
+        <div class="status-terminal">
+          <div>STATUS: <span class="active">CONTINUOUS INFERENCE ACTIVE</span></div>
+          <div>PROPAGATION: <span class="highlight">FEEDFORWARD TENSOR FLOW</span></div>
+          <div id="terminal-event">INSPECT: Left-click rotate · Right-click pan · Scroll zoom</div>
+        </div>
+
+        <div class="action-triggers">
+          <button class="hud-btn" id="btn-toggle-deck">🎛 FX & Colors</button>
+          <button class="hud-btn" id="btn-toggle-3d-gui">⚙ 3D Config</button>
+          <button class="hud-btn" id="btn-fire-impulse">⚡ Fire Impulse Wave</button>
+          <button class="hud-btn" id="btn-camera-reset">⟲ Reset Cam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main WebGL Three.js Visualizer Script -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import GUI from 'lil-gui';
+
+    // -------------------------------------------------------------------------
+    // 1. Color Palette Presets (8 Rich Cybernetic Schemes)
+    // -------------------------------------------------------------------------
+    const COLOR_PRESETS = {
+      'Cyberpunk Neon': {
+        start: new THREE.Color(0x00f0ff),
+        mid: new THREE.Color(0x9d00ff),
+        end: new THREE.Color(0xff007f),
+        dust: new THREE.Color(0x224488),
+        dots: ['#00f0ff', '#9d00ff', '#ff007f'],
+      },
+      'Quantum Emerald': {
+        start: new THREE.Color(0x00ff88),
+        mid: new THREE.Color(0x00d2ff),
+        end: new THREE.Color(0xffb700),
+        dust: new THREE.Color(0x114433),
+        dots: ['#00ff88', '#00d2ff', '#ffb700'],
+      },
+      'Deep Matrix': {
+        start: new THREE.Color(0x0066ff),
+        mid: new THREE.Color(0x7700ff),
+        end: new THREE.Color(0x00f0ff),
+        dust: new THREE.Color(0x181838),
+        dots: ['#0066ff', '#7700ff', '#00f0ff'],
+      },
+      'Solar Flare': {
+        start: new THREE.Color(0xff2a00),
+        mid: new THREE.Color(0xff7700),
+        end: new THREE.Color(0xffd000),
+        dust: new THREE.Color(0x4a1805),
+        dots: ['#ff2a00', '#ff7700', '#ffd000'],
+      },
+      'Bioluminescence': {
+        start: new THREE.Color(0x00f5d4),
+        mid: new THREE.Color(0x00bbf9),
+        end: new THREE.Color(0x4361ee),
+        dust: new THREE.Color(0x06283d),
+        dots: ['#00f5d4', '#00bbf9', '#4361ee'],
+      },
+      'Glacial Frost': {
+        start: new THREE.Color(0xe0fbfc),
+        mid: new THREE.Color(0x90e0ef),
+        end: new THREE.Color(0x0077b6),
+        dust: new THREE.Color(0x0d2840),
+        dots: ['#e0fbfc', '#90e0ef', '#0077b6'],
+      },
+      'Blood Moon': {
+        start: new THREE.Color(0xff0055),
+        mid: new THREE.Color(0xff3366),
+        end: new THREE.Color(0xff8800),
+        dust: new THREE.Color(0x3b0816),
+        dots: ['#ff0055', '#ff3366', '#ff8800'],
+      },
+      'Monochrome HUD': {
+        start: new THREE.Color(0xf8fafc),
+        mid: new THREE.Color(0x94a3b8),
+        end: new THREE.Color(0x38bdf8),
+        dust: new THREE.Color(0x1e293b),
+        dots: ['#f8fafc', '#94a3b8', '#38bdf8'],
+      },
+    };
+
+    // Configuration State
+    const config = {
+      colorMode: 'Cyberpunk Neon',
+      animSpeed: 1.0,
+      pulseDensity: 80,
+      pulseSpeed: 1.3,
+      bloomStrength: 0.35,
+      bloomThreshold: 0.85,
+      bloomRadius: 0.4,
+      autoRotate: true,
+      autoRotateSpeed: 0.5,
+      splineCurvature: 0.25,
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. Renderer, Scene, Camera, & Controls
+    // -------------------------------------------------------------------------
+    const canvas = document.getElementById('webgl-canvas');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+      alpha: false,
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x030308);
+    scene.fog = new THREE.FogExp2(0x030308, 0.0009);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 3500);
+    camera.position.set(0, 80, 680);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(0, 0, 0);
+    controls.autoRotate = config.autoRotate;
+    controls.autoRotateSpeed = config.autoRotateSpeed;
+    controls.maxDistance = 1600;
+    controls.minDistance = 80;
+
+    // -------------------------------------------------------------------------
+    // 3. Post-Processing Pipeline (UnrealBloomPass)
+    // -------------------------------------------------------------------------
+    const renderScene = new RenderPass(scene, camera);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      config.bloomStrength,
+      config.bloomRadius,
+      config.bloomThreshold
+    );
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(renderScene);
+    composer.addPass(bloomPass);
+
+    // -------------------------------------------------------------------------
+    // 4. Subtle Ambient Space Dust Particles
+    // -------------------------------------------------------------------------
+    function createSpaceDust() {
+      const count = 1800;
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+
+      for (let i = 0; i < count; i++) {
+        positions[i * 3 + 0] = (Math.random() - 0.5) * 1600;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 1000;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 1200;
+      }
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const particleCanvas = document.createElement('canvas');
+      particleCanvas.width = 32;
+      particleCanvas.height = 32;
+      const ctx = particleCanvas.getContext('2d');
+      const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.3, 'rgba(100,180,255,0.7)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 32, 32);
+      const texture = new THREE.CanvasTexture(particleCanvas);
+
+      return new THREE.Points(
+        geometry,
+        new THREE.PointsMaterial({
+          size: 2.0,
+          map: texture,
+          transparent: true,
+          opacity: 0.18,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          color: COLOR_PRESETS[config.colorMode].dust,
+        })
+      );
+    }
+    const spaceDust = createSpaceDust();
+    scene.add(spaceDust);
+
+    // -------------------------------------------------------------------------
+    // 5. Network Topology & Graph Generation (12-Layer Synaptic Tensor Graph)
+    // -------------------------------------------------------------------------
+    const LAYER_SIZES = [14, 20, 26, 32, 38, 44, 42, 36, 30, 24, 16, 8];
+    const LAYER_SPACING_X = 115;
+    const LAYER_START_X = -((LAYER_SIZES.length - 1) * LAYER_SPACING_X) / 2;
+
+    const nodes = [];
+    const layers = [];
+    const curves = [];
+    const networkGroup = new THREE.Group();
+    scene.add(networkGroup);
+
+    function getLayerColor(ratio) {
+      const activePreset = COLOR_PRESETS[config.colorMode];
+      if (ratio < 0.5) {
+        return activePreset.start.clone().lerp(activePreset.mid, ratio * 2);
+      } else {
+        return activePreset.mid.clone().lerp(activePreset.end, (ratio - 0.5) * 2);
+      }
+    }
+
+    function createGlowSpriteTexture() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,0.9)');
+      g.addColorStop(0.2, 'rgba(0, 240, 255, 0.4)');
+      g.addColorStop(0.6, 'rgba(0, 100, 255, 0.08)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+    const glowTexture = createGlowSpriteTexture();
+    const nodeCoreGeometry = new THREE.SphereGeometry(1, 16, 16);
+
+    let globalNodeIndex = 0;
+    LAYER_SIZES.forEach((size, layerIndex) => {
+      const layerNodes = [];
+      const x = LAYER_START_X + layerIndex * LAYER_SPACING_X;
+      const depthRatio = layerIndex / (LAYER_SIZES.length - 1);
+      const layerBaseColor = getLayerColor(depthRatio);
+
+      const radiusY = Math.min(140, 24 + size * 2.8);
+      const radiusZ = Math.min(110, 20 + size * 2.2);
+
+      for (let i = 0; i < size; i++) {
+        const angle = i * 2.399963;
+        const rNorm = Math.sqrt((i + 1) / size);
+        const y = Math.sin(angle) * radiusY * rNorm;
+        const z = Math.cos(angle) * radiusZ * rNorm;
+
+        const coreMat = new THREE.MeshBasicMaterial({
+          color: layerBaseColor.clone().multiplyScalar(0.95),
+        });
+        const mesh = new THREE.Mesh(nodeCoreGeometry, coreMat);
+        mesh.position.set(x, y, z);
+        mesh.scale.setScalar(1.3);
+
+        const halo = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: glowTexture,
+            color: layerBaseColor,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            opacity: 0.25,
+            depthWrite: false,
+          })
+        );
+        halo.scale.set(4.5, 4.5, 1);
+        mesh.add(halo);
+
+        networkGroup.add(mesh);
+
+        const nodeObj = {
+          id: globalNodeIndex++,
+          layerIndex,
+          position: new THREE.Vector3(x, y, z),
+          mesh,
+          coreMat,
+          halo,
+          baseColor: layerBaseColor.clone(),
+          baseScale: 1.3,
+          activation: 0.0,
+        };
+
+        nodes.push(nodeObj);
+        layerNodes.push(nodeObj);
+      }
+      layers.push(layerNodes);
+    });
+
+    // -------------------------------------------------------------------------
+    // 6. Curved Bezier Splines
+    // -------------------------------------------------------------------------
+    const synapseLinesGeometries = [];
+    let totalSynapses = 0;
+
+    for (let l = 0; l < layers.length - 1; l++) {
+      const fromLayer = layers[l];
+      const toLayer = layers[l + 1];
+      const colStart = getLayerColor(l / (layers.length - 1));
+      const colEnd = getLayerColor((l + 1) / (layers.length - 1));
+
+      fromLayer.forEach((fromNode) => {
+        const targets = [...toLayer]
+          .sort((a, b) => fromNode.position.distanceTo(a.position) - fromNode.position.distanceTo(b.position) + (Math.random() - 0.5) * 40)
+          .slice(0, Math.floor(Math.random() * 4) + 4);
+
+        targets.forEach((toNode) => {
+          const p0 = fromNode.position;
+          const p2 = toNode.position;
+          const midX = (p0.x + p2.x) * 0.5;
+          const midY = (p0.y + p2.y) * 0.5 + (Math.random() - 0.5) * 35 * config.splineCurvature * 3;
+          const midZ = (p0.z + p2.z) * 0.5 + (Math.random() - 0.5) * 35 * config.splineCurvature * 3;
+          const p1 = new THREE.Vector3(midX, midY, midZ);
+
+          const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
+          const points = curve.getPoints(20);
+
+          const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
+          const colors = [];
+          for (let p = 0; p < points.length; p++) {
+            const t = p / (points.length - 1);
+            const c = colStart.clone().lerp(colEnd, t);
+            colors.push(c.r, c.g, c.b);
+          }
+          lineGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+          synapseLinesGeometries.push(lineGeo);
+
+          curves.push({
+            curve,
+            fromNode,
+            toNode,
+            layerIdx: l,
+          });
+          totalSynapses++;
+        });
+      });
+    }
+
+    const synapseGroup = new THREE.Group();
+    synapseLinesGeometries.forEach((geo, i) => {
+      const lineMat = new THREE.LineBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.08,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const lineMesh = new THREE.Line(geo, lineMat);
+      lineMesh.userData = {
+        baseOpacity: 0.08,
+        curveData: curves[i],
+        isHovered: false,
+      };
+      synapseGroup.add(lineMesh);
+    });
+    networkGroup.add(synapseGroup);
+
+    // -------------------------------------------------------------------------
+    // 6b. Raycaster & 3D Interactive Line Hovering
+    // -------------------------------------------------------------------------
+    const raycaster = new THREE.Raycaster();
+    raycaster.params.Line.threshold = 6;
+    const pointer = new THREE.Vector2(-1000, -1000);
+    let isPointerOverCanvas = false;
+    let hoveredLine = null;
+
+    window.addEventListener('pointermove', (event) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom
+      ) {
+        pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        isPointerOverCanvas = true;
+      } else {
+        isPointerOverCanvas = false;
+      }
+    });
+
+    window.addEventListener('pointerleave', () => {
+      isPointerOverCanvas = false;
+      pointer.set(-1000, -1000);
+    });
+
+    document.getElementById('metric-nodes').innerText = nodes.length;
+    document.getElementById('metric-synapses').innerText = totalSynapses.toLocaleString();
+
+    // -------------------------------------------------------------------------
+    // 7. Continuous Signal Pulse Stream
+    // -------------------------------------------------------------------------
+    const MAX_PULSES = 300;
+    const pulseCanvas = document.createElement('canvas');
+    pulseCanvas.width = 32;
+    pulseCanvas.height = 32;
+    const ctxP = pulseCanvas.getContext('2d');
+    const gradP = ctxP.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gradP.addColorStop(0, 'rgba(255,255,255,1)');
+    gradP.addColorStop(0.3, 'rgba(0, 240, 255, 0.7)');
+    gradP.addColorStop(0.7, 'rgba(255, 0, 127, 0.15)');
+    gradP.addColorStop(1, 'rgba(0,0,0,0)');
+    ctxP.fillStyle = gradP;
+    ctxP.fillRect(0, 0, 32, 32);
+    const pulseTexture = new THREE.CanvasTexture(pulseCanvas);
+
+    const pulseGeo = new THREE.BufferGeometry();
+    const pulsePositions = new Float32Array(MAX_PULSES * 3);
+    const pulseColors = new Float32Array(MAX_PULSES * 3);
+    const pulseSizes = new Float32Array(MAX_PULSES);
+
+    pulseGeo.setAttribute('position', new THREE.BufferAttribute(pulsePositions, 3));
+    pulseGeo.setAttribute('color', new THREE.BufferAttribute(pulseColors, 3));
+    pulseGeo.setAttribute('size', new THREE.BufferAttribute(pulseSizes, 1));
+
+    const pulsePoints = new THREE.Points(
+      pulseGeo,
+      new THREE.PointsMaterial({
+        size: 5.5,
+        map: pulseTexture,
+        vertexColors: true,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    networkGroup.add(pulsePoints);
+
+    const pulses = [];
+
+    function initPulse(p, startLayer = 0, specificNode = null) {
+      p.layerIdx = startLayer;
+      if (specificNode) {
+        p.fromNode = specificNode;
+      } else {
+        const sourceNodes = layers[startLayer] || layers[0];
+        p.fromNode = sourceNodes[Math.floor(Math.random() * sourceNodes.length)];
+      }
+
+      const availableCurves = curves.filter((c) => c.fromNode === p.fromNode);
+      if (availableCurves.length > 0) {
+        const c = availableCurves[Math.floor(Math.random() * availableCurves.length)];
+        p.toNode = c.toNode;
+        p.curve = c.curve;
+      } else {
+        const fallbackCurves = curves.filter((c) => c.layerIdx === startLayer);
+        const fc = fallbackCurves[Math.floor(Math.random() * fallbackCurves.length)] || curves[0];
+        p.fromNode = fc.fromNode;
+        p.toNode = fc.toNode;
+        p.curve = fc.curve;
+      }
+      p.t = 0.0;
+      p.speed = (0.30 + Math.random() * 0.35) * config.pulseSpeed;
+      p.size = Math.random() * 3.0 + 4.5;
+    }
+
+    // Populate pool with particles distributed across all layers at start for continuous animation
+    for (let i = 0; i < config.pulseDensity; i++) {
+      const initialLayer = Math.floor(Math.random() * (LAYER_SIZES.length - 1));
+      const p = {
+        layerIdx: initialLayer,
+        fromNode: nodes[0],
+        toNode: nodes[0],
+        curve: curves[0].curve,
+        t: Math.random(),
+        speed: (0.30 + Math.random() * 0.35) * config.pulseSpeed,
+        size: Math.random() * 3.0 + 4.5,
+      };
+      initPulse(p, initialLayer);
+      p.t = Math.random();
+      pulses.push(p);
+    }
+
+    function updateNetworkColors(newPaletteName) {
+      if (newPaletteName) config.colorMode = newPaletteName;
+
+      nodes.forEach((node) => {
+        const ratio = node.layerIndex / (LAYER_SIZES.length - 1);
+        const col = getLayerColor(ratio);
+        node.baseColor = col;
+        node.coreMat.color.copy(col).multiplyScalar(0.95);
+        node.halo.material.color.copy(col);
+      });
+      spaceDust.material.color.copy(COLOR_PRESETS[config.colorMode].dust);
+      for (let i = 0; i < synapseLinesGeometries.length; i++) {
+        const geo = synapseLinesGeometries[i];
+        const curveData = curves[i];
+        if (!curveData) continue;
+        const colStart = getLayerColor(curveData.layerIdx / (LAYER_SIZES.length - 1));
+        const colEnd = getLayerColor((curveData.layerIdx + 1) / (LAYER_SIZES.length - 1));
+        const colors = geo.attributes.color.array;
+        const ptsCount = colors.length / 3;
+        for (let p = 0; p < ptsCount; p++) {
+          const t = p / (ptsCount - 1);
+          const c = colStart.clone().lerp(colEnd, t);
+          colors[p * 3 + 0] = c.r;
+          colors[p * 3 + 1] = c.g;
+          colors[p * 3 + 2] = c.b;
+        }
+        geo.attributes.color.needsUpdate = true;
+      }
+
+      document.getElementById('active-palette-name').innerText = config.colorMode;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. On-Canvas HUD Controls Initialization
+    // -------------------------------------------------------------------------
+    const bloomSlider = document.getElementById('bloom-slider');
+    const bloomValDisplay = document.getElementById('bloom-val-display');
+    const bloomStatusTag = document.getElementById('bloom-status-tag');
+    const presetChips = document.querySelectorAll('.preset-chip');
+
+    function applyBloom(val) {
+      config.bloomStrength = val;
+      bloomPass.strength = val;
+      bloomSlider.value = val;
+      bloomValDisplay.innerText = val.toFixed(2);
+      if (val <= 0.01) {
+        bloomStatusTag.innerText = 'OFF';
+        bloomStatusTag.style.color = '#64748b';
+        bloomStatusTag.style.borderColor = 'rgba(100,116,139,0.4)';
+      } else {
+        bloomStatusTag.innerText = 'ACTIVE';
+        bloomStatusTag.style.color = '#00f0ff';
+        bloomStatusTag.style.borderColor = 'rgba(0,240,255,0.4)';
+      }
+
+      presetChips.forEach((chip) => {
+        const chipVal = parseFloat(chip.getAttribute('data-bloom'));
+        if (Math.abs(chipVal - val) < 0.04) {
+          chip.classList.add('active');
+        } else {
+          chip.classList.remove('active');
+        }
+      });
+    }
+
+    bloomSlider.addEventListener('input', (e) => {
+      applyBloom(parseFloat(e.target.value));
+    });
+
+    presetChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        applyBloom(parseFloat(chip.getAttribute('data-bloom')));
+      });
+    });
+
+    // Generate Palette Swatches in HUD
+    const swatchesContainer = document.getElementById('palette-swatches');
+    Object.entries(COLOR_PRESETS).forEach(([name, p]) => {
+      const btn = document.createElement('button');
+      btn.className = `palette-btn ${name === config.colorMode ? 'active' : ''}`;
+      btn.innerHTML = `
+        <span class="palette-name">${name}</span>
+        <div class="color-dots">
+          <span class="color-dot" style="background-color: ${p.dots[0]}"></span>
+          <span class="color-dot" style="background-color: ${p.dots[1]}"></span>
+          <span class="color-dot" style="background-color: ${p.dots[2]}"></span>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.palette-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateNetworkColors(name);
+      });
+      swatchesContainer.appendChild(btn);
+    });
+
+    document.getElementById('btn-fire-impulse').addEventListener('click', () => {
+      layers[0].forEach((node) => {
+        node.activation = 1.0;
+        for (let k = 0; k < 3; k++) spawnPulse(0, node);
+      });
+      const term = document.getElementById('terminal-event');
+      term.innerHTML = '<span class="highlight">IMPULSE WAVE FIRED:</span> 100% Synaptic Activation Cascading';
+      setTimeout(() => {
+        term.innerHTML = 'INSPECT: Left-click rotate · Right-click pan · Scroll zoom';
+      }, 3500);
+    });
+
+    document.getElementById('btn-camera-reset').addEventListener('click', () => {
+      camera.position.set(0, 80, 560);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    });
+
+    const deckEl = document.getElementById('control-deck');
+    const toggleBtn = document.getElementById('btn-toggle-deck');
+    const closeBtn = document.getElementById('btn-close-deck');
+    const deckBody = document.getElementById('deck-body');
+    const btnFoldDeck = document.getElementById('btn-fold-deck');
+    const btnFoldIcon = document.getElementById('btn-fold-icon');
+    const deckArrow = document.getElementById('deck-arrow');
+
+    let isDeckFolded = false;
+    function toggleDeckFold() {
+      isDeckFolded = !isDeckFolded;
+      if (deckBody) {
+        deckBody.style.display = isDeckFolded ? 'none' : 'flex';
+      }
+      if (deckArrow) {
+        deckArrow.innerText = isDeckFolded ? '▶' : '▼';
+      }
+      if (btnFoldIcon) {
+        btnFoldIcon.innerText = isDeckFolded ? 'Expand ▲' : 'Fold ▼';
+      }
+    }
+
+    if (btnFoldDeck) btnFoldDeck.addEventListener('click', toggleDeckFold);
+    if (btnFoldIcon) btnFoldIcon.addEventListener('click', toggleDeckFold);
+
+    // Bloom Accordion Arrow
+    const bloomAccordionHeader = document.getElementById('bloom-accordion-header');
+    const bloomSliderRow = document.getElementById('bloom-slider-row');
+    const bloomArrow = document.getElementById('bloom-arrow');
+    let isBloomOpen = true;
+
+    if (bloomAccordionHeader && bloomSliderRow) {
+      bloomAccordionHeader.addEventListener('click', (e) => {
+        // Don't trigger if clicked on child status tag or toggle button
+        if (e.target.closest('#bloom-status-tag')) return;
+        isBloomOpen = !isBloomOpen;
+        bloomSliderRow.style.display = isBloomOpen ? 'flex' : 'none';
+        if (bloomArrow) bloomArrow.innerText = isBloomOpen ? '▼' : '▶';
+      });
+    }
+
+    // Spectrum Accordion Arrow
+    const paletteAccordionHeader = document.getElementById('palette-accordion-header');
+    const paletteSwatches = document.getElementById('palette-swatches');
+    const paletteArrow = document.getElementById('palette-arrow');
+    let isPaletteOpen = true;
+
+    if (paletteAccordionHeader && paletteSwatches) {
+      paletteAccordionHeader.addEventListener('click', () => {
+        isPaletteOpen = !isPaletteOpen;
+        paletteSwatches.style.display = isPaletteOpen ? 'grid' : 'none';
+        if (paletteArrow) paletteArrow.innerText = isPaletteOpen ? '▼' : '▶';
+      });
+    }
+
+    if (toggleBtn && deckEl) {
+      toggleBtn.addEventListener('click', () => {
+        deckEl.classList.toggle('hidden');
+      });
+    }
+    if (closeBtn && deckEl) {
+      closeBtn.addEventListener('click', () => {
+        deckEl.classList.add('hidden');
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. lil-gui Controls Panel (Folded & tucked away by default)
+    // -------------------------------------------------------------------------
+    const gui = new GUI({ title: 'Visualizer Config', width: 280 });
+    gui.close(); // Folded by default so it never covers the screen
+    const fSim = gui.addFolder('Simulation Dynamics');
+    fSim.add(config, 'animSpeed', 0.1, 3.0, 0.1).name('Speed Multiplier');
+    fSim.add(config, 'pulseDensity', 20, MAX_PULSES, 5).name('Pulse Density').onChange(() => {
+      document.getElementById('metric-signals').innerText = config.pulseDensity;
+    });
+    fSim.add(config, 'pulseSpeed', 0.4, 3.5, 0.1).name('Signal Velocity');
+
+    const fGlow = gui.addFolder('Cybernetic Bloom');
+    fGlow.add(config, 'bloomStrength', 0.0, 1.5, 0.05).name('Bloom Intensity').onChange((v) => {
+      applyBloom(v);
+    });
+    fGlow.add(config, 'bloomThreshold', 0.2, 1.0, 0.02).name('Threshold').onChange((v) => {
+      bloomPass.threshold = v;
+    });
+    fGlow.add(config, 'bloomRadius', 0.05, 0.8, 0.05).name('Glow Radius').onChange((v) => {
+      bloomPass.radius = v;
+    });
+
+    const fCam = gui.addFolder('Camera & Space');
+    fCam.add(config, 'autoRotate').name('Auto-Orbit').onChange((v) => {
+      controls.autoRotate = v;
+    });
+    fCam.add(config, 'autoRotateSpeed', 0.1, 3.0, 0.1).name('Orbit Speed').onChange((v) => {
+      controls.autoRotateSpeed = v;
+    });
+
+    const fTheme = gui.addFolder('Aesthetic Spectrum');
+    fTheme.add(config, 'colorMode', Object.keys(COLOR_PRESETS)).name('Color Palette').onChange((name) => {
+      document.querySelectorAll('.palette-btn').forEach((b) => {
+        if (b.querySelector('.palette-name').innerText === name) b.classList.add('active');
+        else b.classList.remove('active');
+      });
+      updateNetworkColors(name);
+    });
+
+    const guiTabBtn = document.getElementById('gui-edge-tab');
+    const btnToggle3dGui = document.getElementById('btn-toggle-3d-gui');
+
+    function toggleGuiVisibility() {
+      gui.domElement.classList.toggle('visible');
+      if (gui.domElement.classList.contains('visible')) {
+        gui.open();
+      }
+    }
+
+    if (guiTabBtn) guiTabBtn.addEventListener('click', toggleGuiVisibility);
+    if (btnToggle3dGui) btnToggle3dGui.addEventListener('click', toggleGuiVisibility);
+
+    // -------------------------------------------------------------------------
+    // 10. Main Animation Loop
+    // -------------------------------------------------------------------------
+    const clock = new THREE.Clock();
+    let frameCount = 0;
+    let fpsTime = 0;
+    const fpsElem = document.getElementById('metric-fps');
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = clock.getDelta();
+      const scaledDelta = delta * config.animSpeed;
+
+      frameCount++;
+      fpsTime += delta;
+      if (fpsTime >= 0.5) {
+        fpsElem.innerText = Math.round(frameCount / fpsTime);
+        frameCount = 0;
+        fpsTime = 0;
+      }
+
+      spaceDust.rotation.y += 0.0003 * config.animSpeed;
+      controls.update();
+
+      const posAttr = pulseGeo.attributes.position;
+      const colAttr = pulseGeo.attributes.color;
+      const sizeAttr = pulseGeo.attributes.size;
+
+      for (let i = 0; i < pulses.length; i++) {
+        const p = pulses[i];
+        p.t += scaledDelta * p.speed;
+
+        if (p.t >= 1.0) {
+          p.toNode.activation = 1.0;
+
+          if (p.layerIdx < LAYER_SIZES.length - 2) {
+            const nextLayerIdx = p.layerIdx + 1;
+            const nextFromNode = p.toNode;
+            const nextCurves = curves.filter((c) => c.fromNode === nextFromNode);
+
+            if (nextCurves.length > 0) {
+              const nextC = nextCurves[Math.floor(Math.random() * nextCurves.length)];
+              p.layerIdx = nextLayerIdx;
+              p.fromNode = nextC.fromNode;
+              p.toNode = nextC.toNode;
+              p.curve = nextC.curve;
+              p.t = 0.0;
+            } else {
+              const fallbackCurves = curves.filter((c) => c.layerIdx === nextLayerIdx);
+              if (fallbackCurves.length > 0) {
+                const fc = fallbackCurves[Math.floor(Math.random() * fallbackCurves.length)];
+                p.layerIdx = nextLayerIdx;
+                p.fromNode = fc.fromNode;
+                p.toNode = fc.toNode;
+                p.curve = fc.curve;
+                p.t = 0.0;
+              } else {
+                initPulse(p, 0);
+              }
+            }
+          } else {
+            initPulse(p, 0);
+          }
+        }
+
+        const clampedT = Math.min(1.0, Math.max(0.0, p.t));
+        const pt = p.curve.getPoint(clampedT);
+        posAttr.setXYZ(i, pt.x, pt.y, pt.z);
+
+        const globalProgress = (p.layerIdx + clampedT) / (LAYER_SIZES.length - 1);
+        const dynamicColor = getLayerColor(globalProgress);
+
+        const intensity = 0.95 + Math.sin(clampedT * Math.PI) * 0.45;
+        colAttr.setXYZ(i, dynamicColor.r * intensity, dynamicColor.g * intensity, dynamicColor.b * intensity);
+        sizeAttr.setX(i, p.size * (1.0 + Math.sin(clampedT * Math.PI) * 0.3));
+      }
+
+      for (let i = pulses.length; i < MAX_PULSES; i++) {
+        posAttr.setXYZ(i, 99999, 99999, 99999);
+      }
+
+      posAttr.needsUpdate = true;
+      colAttr.needsUpdate = true;
+      sizeAttr.needsUpdate = true;
+
+      // 3D Line Raycasting & Interactive Synapse Hover Dynamics (Full Pathway Illumination)
+      if (isPointerOverCanvas && pointer.x > -999) {
+        raycaster.setFromCamera(pointer, camera);
+        const intersects = raycaster.intersectObjects(synapseGroup.children, false);
+
+        if (intersects.length > 0) {
+          const hitLine = intersects[0].object;
+          if (hoveredLine !== hitLine) {
+            hoveredLine = hitLine;
+          }
+
+          const hitCurve = hitLine.userData && hitLine.userData.curveData;
+          const hitFromNode = hitCurve ? hitCurve.fromNode : null;
+          const hitToNode = hitCurve ? hitCurve.toNode : null;
+
+          if (hitFromNode) hitFromNode.activation = Math.min(1.0, hitFromNode.activation + 0.45);
+          if (hitToNode) hitToNode.activation = Math.min(1.0, hitToNode.activation + 0.45);
+
+          // Update each line based on its pathway connection to the touched wire
+          synapseGroup.children.forEach((line) => {
+            const curve = line.userData && line.userData.curveData;
+            if (!curve) return;
+
+            let targetOpacity = 0.02; // Dim non-connected wires for high contrast
+
+            if (line === hitLine) {
+              // DIRECT TOUCHED WIRE: Ultra-bright illumination
+              targetOpacity = 1.0;
+            } else if (hitFromNode && curve.toNode === hitFromNode) {
+              // UPSTREAM CONNECTED WIRE: Feeds into source node
+              targetOpacity = 0.85;
+              if (curve.fromNode) curve.fromNode.activation = Math.min(1.0, curve.fromNode.activation + 0.15);
+            } else if (hitToNode && curve.fromNode === hitToNode) {
+              // DOWNSTREAM CONNECTED WIRE: Projects from target node
+              targetOpacity = 0.85;
+              if (curve.toNode) curve.toNode.activation = Math.min(1.0, curve.toNode.activation + 0.15);
+            } else if ((hitFromNode && curve.fromNode === hitFromNode) || (hitToNode && curve.toNode === hitToNode)) {
+              // SISTER CONNECTION: Connected to either endpoint
+              targetOpacity = 0.45;
+            }
+
+            line.material.opacity = THREE.MathUtils.lerp(
+              line.material.opacity,
+              targetOpacity,
+              0.2
+            );
+          });
+        } else {
+          hoveredLine = null;
+          synapseGroup.children.forEach((line) => {
+            const targetOpacity = line.userData.baseOpacity || 0.08;
+            line.material.opacity = THREE.MathUtils.lerp(
+              line.material.opacity,
+              targetOpacity,
+              0.12
+            );
+          });
+        }
+      } else {
+        hoveredLine = null;
+        synapseGroup.children.forEach((line) => {
+          const targetOpacity = line.userData.baseOpacity || 0.08;
+          line.material.opacity = THREE.MathUtils.lerp(
+            line.material.opacity,
+            targetOpacity,
+            0.12
+          );
+        });
+      }
+
+      const now = clock.getElapsedTime();
+      nodes.forEach((node) => {
+        const idlePulse = 1.0 + Math.sin(now * 2.0 + node.id * 0.4) * 0.05;
+
+        if (node.activation > 0.001) {
+          node.activation -= scaledDelta * 3.2;
+          if (node.activation < 0) node.activation = 0;
+
+          const boost = node.activation;
+          node.mesh.scale.setScalar((node.baseScale + boost * 0.6) * idlePulse);
+          node.coreMat.color.copy(node.baseColor).multiplyScalar(0.95 + boost * 0.5);
+          node.halo.scale.set(4.5 + boost * 3.0, 4.5 + boost * 3.0, 1);
+          node.halo.material.opacity = 0.25 + boost * 0.25;
+        } else {
+          node.mesh.scale.setScalar(node.baseScale * idlePulse);
+          node.coreMat.color.copy(node.baseColor).multiplyScalar(0.95);
+          node.halo.scale.set(4.5 * idlePulse, 4.5 * idlePulse, 1);
+          node.halo.material.opacity = 0.22;
+        }
+      });
+
+      composer.render();
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      composer.setSize(window.innerWidth, window.innerHeight);
+      bloomPass.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>

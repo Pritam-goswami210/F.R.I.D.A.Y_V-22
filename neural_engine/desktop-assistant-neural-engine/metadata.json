@@ -1,0 +1,6 @@
+{
+  "name": "Desktop Assistant Neural Engine",
+  "description": "Production-ready PyTorch and ONNX low-latency neural inference engine prototype for modular desktop assistants.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

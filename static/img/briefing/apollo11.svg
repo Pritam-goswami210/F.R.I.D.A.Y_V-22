@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Stylised lunar module on the Moon with Earth in the sky">
+  <rect width="600" height="800" fill="#0d1114"/>
+  <g stroke="#1c2a30" stroke-width="1">
+    <path d="M0 200H600M0 400H600M0 600H600"/>
+  </g>
+  <!-- Earth -->
+  <circle cx="452" cy="176" r="54" fill="none" stroke="#22343c" stroke-width="2"/>
+  <path d="M418 156c18 6 30 2 44 12s10 24 26 28M430 200c14-4 26 2 40-4" fill="none" stroke="#8fa9b3" stroke-width="2.5"/>
+  <!-- lunar horizon -->
+  <path d="M0 640c90-26 170-8 250-22s170-30 350-6v188H0z" fill="#05080a" stroke="#8fa9b3" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- lunar module -->
+  <g fill="#05080a" stroke="#8fa9b3" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M232 470h136l22 74H210z"/>
+    <path d="M256 402h88l24 68H232z"/>
+    <path d="M276 356h48l20 46H256z"/>
+    <path d="M300 330v26"/>
+    <path d="M244 544l-52 96M356 544l52 96M262 544l-30 96M338 544l30 96"/>
+    <path d="M176 640h44M380 640h44M216 640h30M354 640h30"/>
+  </g>
+  <g fill="#8fa9b3" font-family="Consolas, monospace" font-size="20">
+    <text x="60" y="740">APOLLO 11</text>
+    <text x="60" y="768" fill="#5e7a84" font-size="15">JULY 1969</text>
+  </g>
+</svg>
