@@ -1,0 +1,41 @@
+{
+  "format": "friday-office-1",
+  "saved_at": "2026-12-18T12:47:20",
+  "tasks": {
+    "task-00adfb9582": {
+      "id": "task-00adfb9582",
+      "request": "open youtube in my pc",
+      "type": "custom",
+      "priority": "medium",
+      "status": "FAILED",
+      "role": "coordinator",
+      "source": "chat",
+      "external": true,
+      "dependencies": [],
+      "subtask_ids": [],
+      "events": [
+        {
+          "ts": "2026-12-18T12:47:20",
+          "kind": "external",
+          "message": "Assistant request failed: Groq rate limit reached. Try again shortly."
+        }
+      ],
+      "outputs": [],
+      "artifacts": [],
+      "error": "Assistant request failed: Groq rate limit reached. Try again shortly.",
+      "retry_count": 0,
+      "completion_criteria": [
+        "External F.R.I.D.A.Y. request returned a result"
+      ],
+      "verification": null,
+      "created_ts": 1797578236.4296646,
+      "updated_ts": 1797578240.3508382,
+      "started_ts": 1797578236.4296646,
+      "finished_ts": 1797578240.3508382,
+      "assigned": [
+        "coordinator"
+      ],
+      "metadata": {}
+    }
+  }
+}

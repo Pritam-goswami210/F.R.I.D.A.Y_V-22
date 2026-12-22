@@ -1,0 +1,77 @@
+{"intent": "audio_mute", "utterance": "mute the microphone", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "unmute my mic", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "turn off audio", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "pause background sound", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "lower the volume to zero", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "silence everything", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "stop the audio output", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "cut the sound", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "disable the mic", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "I need quiet", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "no more sound", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "audio off", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "shut up the audio", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "voice off", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "mic check one two", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "quiet please", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "turn sound off", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "audio muted", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "stop listening", "synthetic": false, "category": "System"}
+{"intent": "media_control", "utterance": "play the next song", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "skip to the next track", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "pause the music", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "resume playback", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "what song is this", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "like this track", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "fast forward 30 seconds", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "rewind a bit", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "shuffle my playlist", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "repeat this song", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "volume up", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "volume down", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "play some jazz", "synthetic": false, "category": "Media"}
+{"intent": "open_app", "utterance": "open terminal", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "launch VS Code", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "open chrome browser", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "start notepad", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "find and open python", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "open the file explorer", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "launch calculator", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "open my documents folder", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "start word processor", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "open the settings app", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "run excel", "synthetic": false, "category": "App"}
+{"intent": "open_app", "utterance": "open spotify", "synthetic": false, "category": "App"}
+{"intent": "window_mgmt", "utterance": "maximize this window", "synthetic": false, "category": "System"}
+{"intent": "window_mgmt", "utterance": "minimize all windows", "synthetic": false, "category": "System"}
+{"intent": "window_mgmt", "utterance": "tile window to the left", "synthetic": false, "category": "System"}
+{"intent": "window_mgmt", "utterance": "snap to right side", "synthetic": false, "category": "System"}
+{"intent": "window_mgmt", "utterance": "show me all open windows", "synthetic": false, "category": "System"}
+{"intent": "window_mgmt", "utterance": "switch to the previous app", "synthetic": false, "category": "System"}
+{"intent": "window_mgmt", "utterance": "close this window", "synthetic": false, "category": "System"}
+{"intent": "system_volume", "utterance": "turn up the volume", "synthetic": false, "category": "System"}
+{"intent": "system_volume", "utterance": "turn down the audio", "synthetic": false, "category": "System"}
+{"intent": "system_volume", "utterance": "set volume to fifty percent", "synthetic": false, "category": "System"}
+{"intent": "system_volume", "utterance": "increase master volume", "synthetic": false, "category": "System"}
+{"intent": "system_volume", "utterance": "lower speaker volume", "synthetic": false, "category": "System"}
+{"intent": "system_volume", "utterance": "set sound to seventy percent", "synthetic": false, "category": "System"}
+{"intent": "system_volume", "utterance": "mute the speakers", "synthetic": false, "category": "System"}
+{"intent": "system_volume", "utterance": "unmute the audio", "synthetic": false, "category": "System"}
+{"intent": "timer_alarm", "utterance": "set a timer for ten minutes", "synthetic": false, "category": "Productivity"}
+{"intent": "timer_alarm", "utterance": "start a 5 minute countdown", "synthetic": false, "category": "Productivity"}
+{"intent": "timer_alarm", "utterance": "wake me up in 15 minutes", "synthetic": false, "category": "Productivity"}
+{"intent": "timer_alarm", "utterance": "set alarm for 7 AM", "synthetic": false, "category": "Productivity"}
+{"intent": "calendar_event", "utterance": "schedule a meeting with John", "synthetic": false, "category": "Productivity"}
+{"intent": "calendar_event", "utterance": "add dentist appointment", "synthetic": false, "category": "Productivity"}
+{"intent": "calendar_event", "utterance": "what's on my calendar today", "synthetic": false, "category": "Productivity"}
+{"intent": "calendar_event", "utterance": "schedule lunch at 1 PM", "synthetic": false, "category": "Productivity"}
+{"intent": "screen_capture", "utterance": "take a screenshot", "synthetic": false, "category": "System"}
+{"intent": "screen_capture", "utterance": "capture the active window", "synthetic": false, "category": "System"}
+{"intent": "screen_capture", "utterance": "screenshot and copy to clipboard", "synthetic": false, "category": "System"}
+{"intent": "web_search", "utterance": "search for Python documentation", "synthetic": false, "category": "Productivity"}
+{"intent": "web_search", "utterance": "google how to tie a tie", "synthetic": false, "category": "Productivity"}
+{"intent": "web_search", "utterance": "find recipes for chicken pasta", "synthetic": false, "category": "Productivity"}
+{"intent": "ai_query", "utterance": "summarize this long article", "synthetic": false, "category": "AI"}
+{"intent": "ai_query", "utterance": "explain quantum computing simply", "synthetic": false, "category": "AI"}
+{"intent": "ai_query", "utterance": "write a python function for fibonacci", "synthetic": false, "category": "AI"}
+{"intent": "ai_query", "utterance": "what's the capital of Japan", "synthetic": false, "category": "AI"}

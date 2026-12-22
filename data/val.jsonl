@@ -1,0 +1,17 @@
+{"intent": "audio_mute", "utterance": "no more sound", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "audio off", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "shut up the audio", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "voice off", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "mic check one two", "synthetic": false, "category": "System"}
+{"intent": "media_control", "utterance": "like this track", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "fast forward 30 seconds", "synthetic": false, "category": "Media"}
+{"intent": "media_control", "utterance": "rewind a bit", "synthetic": false, "category": "Media"}
+{"intent": "open_app", "utterance": "open the calculator app", "synthetic": false, "category": "App"}
+{"intent": "window_mgmt", "utterance": "move window to monitor 2", "synthetic": false, "category": "System"}
+{"intent": "system_volume", "utterance": "boost the volume a bit", "synthetic": false, "category": "System"}
+{"intent": "timer_alarm", "utterance": "cancel the timer", "synthetic": false, "category": "Productivity"}
+{"intent": "calendar_event", "utterance": "reschedule the sync", "synthetic": false, "category": "Productivity"}
+{"intent": "screen_capture", "utterance": "record my screen", "synthetic": false, "category": "System"}
+{"intent": "web_search", "utterance": "find movies playing tonight", "synthetic": false, "category": "Productivity"}
+{"intent": "ai_query", "utterance": "translate 'hello' to French", "synthetic": false, "category": "AI"}
+{"intent": "ai_query", "utterance": "compare these two git branches", "synthetic": false, "category": "AI"}

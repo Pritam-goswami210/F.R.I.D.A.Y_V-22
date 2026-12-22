@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "width": 30,
+  "height": 17,
+  "floor": {
+    "pattern": "checker",
+    "color": "#14283c",
+    "accent": "#1c3a55"
+  },
+  "furniture": [
+    {
+      "id": "core-desk",
+      "type": "desk",
+      "name": "CORE Workstation",
+      "x": 2,
+      "y": 3,
+      "rotation": 0,
+      "color": "#4d3728",
+      "workstation": "coordinator-desk"
+    },
+    {
+      "id": "research-desk",
+      "type": "desk",
+      "name": "Research Desk",
+      "x": 6,
+      "y": 3,
+      "rotation": 0,
+      "color": "#4d3728",
+      "workstation": "researcher-desk"
+    },
+    {
+      "id": "analysis-desk",
+      "type": "desk",
+      "name": "Analysis Desk",
+      "x": 10,
+      "y": 3,
+      "rotation": 0,
+      "color": "#4d3728",
+      "workstation": "analyst-desk"
+    },
+    {
+      "id": "developer-desk",
+      "type": "desk",
+      "name": "Developer Desk",
+      "x": 4,
+      "y": 8,
+      "rotation": 0,
+      "color": "#4d3728",
+      "workstation": "developer-desk"
+    },
+    {
+      "id": "document-desk",
+      "type": "desk",
+      "name": "Document Desk",
+      "x": 9,
+      "y": 8,
+      "rotation": 0,
+      "color": "#4d3728",
+      "workstation": "documenter-desk"
+    },
+    {
+      "id": "verifier-desk",
+      "type": "desk",
+      "name": "Verifier Desk",
+      "x": 18,
+      "y": 3,
+      "rotation": 0,
+      "color": "#4d3728",
+      "workstation": "verifier-desk"
+    },
+    {
+      "id": "meeting-table",
+      "type": "table",
+      "name": "Collaboration Table",
+      "x": 22,
+      "y": 3,
+      "rotation": 0,
+      "color": "#4d3728"
+    }
+  ]
+}

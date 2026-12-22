@@ -1,0 +1,11 @@
+{"intent": "audio_mute", "utterance": "stop all sounds", "synthetic": false, "category": "System"}
+{"intent": "audio_mute", "utterance": "I need quiet", "synthetic": false, "category": "System"}
+{"intent": "media_control", "utterance": "play some music", "synthetic": false, "category": "Media"}
+{"intent": "open_app", "utterance": "launch VS Code", "synthetic": false, "category": "App"}
+{"intent": "window_mgmt", "utterance": "minimize the current window", "synthetic": false, "category": "System"}
+{"intent": "system_volume", "utterance": "increase the volume level", "synthetic": false, "category": "System"}
+{"intent": "timer_alarm", "utterance": "set a focus timer for 25 minutes", "synthetic": false, "category": "Productivity"}
+{"intent": "calendar_event", "utterance": "create a calendar event", "synthetic": false, "category": "Productivity"}
+{"intent": "screen_capture", "utterance": "take a picture of the screen", "synthetic": false, "category": "System"}
+{"intent": "web_search", "utterance": "search for nearest coffee shop", "synthetic": false, "category": "Productivity"}
+{"intent": "ai_query", "utterance": "help me debug this code", "synthetic": false, "category": "AI"}
