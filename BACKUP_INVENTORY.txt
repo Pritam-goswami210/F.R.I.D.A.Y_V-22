@@ -1,0 +1,118 @@
+Backup date: 2026-12-22 21:58:25
+Original project: main-21
+Destination: C:\Users\Pritam\Desktop\main21
+
+Main directories included:
+  - .agents
+  - .gitignore
+  - .vscode
+  - API_HUB.md
+  - CONTEXT_HANDOVER_REPORT.md
+  - Desktop
+  - FRIDAY_AUDIT.md
+  - FRIDAY_NEURAL_QUICKSTART.md
+  - README.md
+  - S_freefall_friday_qa
+  - THIRD_PARTY_NOTICES.md
+  - app.py
+  - backup_project.py
+  - backup_to_desktop.py
+  - build.bat
+  - build_linux.sh
+  - computer
+  - config.py
+  - core
+  - data
+  - docs
+  - freeddev.profile
+  - friday-linux.spec
+  - friday.spec
+  - icon.ico
+  - integration_diagnostics.py
+  - memory
+  - models
+  - neural-network
+  - neural_engine
+  - requirements.txt
+  - research
+  - split_dataset.py
+  - static
+  - system
+  - telegram_interface.py
+  - templates
+  - tests
+  - train.py
+  - train_model.py
+  - vault
+  - vision
+  - whatsapp_interface.py
+  - workspace
+  - wsl-build-runner.sh
+  - wsl-debug-elf.sh
+  - wsl-debug2.sh
+  - wsl-diag.sh
+  - wsl-diag3.sh
+  - wsl-diag4.sh
+  - wsl-diag5.sh
+  - wsl-diag6.sh
+  - wsl-diag7.sh
+  - wsl-diag8.sh
+  - wsl-diag9.sh
+  - wsl-smoke-test.sh
+  - wsl-smoke.sh
+
+Files copied: 378
+Files excluded: 42
+
+Excluded items (first 50):
+  - .env
+  - .env.example
+  - .pytest_cache
+  - __pycache__
+  - artifacts
+  - computer\__pycache__
+  - computer\freefall_engine\__pycache__
+  - computer\freefall_engine\act\__pycache__
+  - computer\freefall_engine\capture\__pycache__
+  - computer\freefall_engine\decide\__pycache__
+  - computer\freefall_engine\safety\__pycache__
+  - core\__pycache__
+  - core\neural\__pycache__
+  - data\api_hub.sqlite3
+  - data\semantic_index.sqlite3
+  - data\semantic_index.sqlite3-shm
+  - data\semantic_index.sqlite3-wal
+  - data\state.sqlite3
+  - data\state.sqlite3-shm
+  - data\state.sqlite3-wal
+  - freebuff_session.log
+  - freefall_location_run.log
+  - freefall_location_run2.log
+  - friday.log
+  - friday.log.1
+  - friday.log.2
+  - memory\__pycache__
+  - models\intent_router.pt
+  - neural-network\.env.example
+  - neural_engine\desktop-assistant-neural-engine.zip
+  - neural_engine\desktop-assistant-neural-engine\.env.example
+  - research\ITACHI_REVERSE_ENGINEERING\screenshots
+  - runs
+  - scratchpad
+  - system\__pycache__
+  - tests\__pycache__
+  - vision\__pycache__
+  - workspace\projects\90902592ed654c7386e6df1a51988130\layout.json.bak
+  - workspace\selftest-exe.log
+  - workspace\session.json
+  - workspace\session.json.bak
+  - workspace\session_window.json
+
+Recovery notes:
+  - API keys (.env) were NOT copied; add from .env.example
+  - Model weights excluded; retrain with train.py if needed
+  - SQLite databases excluded; runtime state lost
+  - Virtual environments excluded; reinstall with pip
+  - Run: pip install -r requirements.txt && python app.py
+
+SHA-256 verification: performed on all copied files

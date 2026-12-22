@@ -1,0 +1,3 @@
+export FREEFALL_BRAIN_PORT=8765
+
+alias fflog='tail -999C:UsersPritamDesktopmain-18artifactsfreefall_friday_qa03_live_campaignstage_3_1glogsrun*.jsonl'
